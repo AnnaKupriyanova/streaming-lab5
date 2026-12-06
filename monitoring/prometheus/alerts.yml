@@ -1,0 +1,38 @@
+groups:
+  - name: streaming
+    rules:
+      - alert: HighE2ELatency
+        expr: e2e_latency_p95_ms > 75
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Нарушено требование по задержке (вариант 5)"
+          description: "p95 end-to-end латентности = {{ $value }} мс > 75 мс"
+
+      - alert: DataDriftDetected
+        expr: data_drift_psi > 0.2
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Обнаружен data drift"
+          description: "PSI = {{ $value }} > 0.2, распределение amount сместилось"
+
+      - alert: ExactlyOnceViolated
+        expr: duplicate_predictions_total > 0
+        for: 10s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Дубликаты предиктов"
+          description: "Обнаружено {{ $value }} дублей tx_id — нарушение exactly-once"
+
+      - alert: FlinkCheckpointSlow
+        expr: flink_checkpoint_duration_ms > 1000
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Медленные чекпоинты Flink"
+          description: "Длительность чекпоинта = {{ $value }} мс"

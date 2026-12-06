@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+models/*.onnx
+models/*.npy
+models/model_version.json
+results/*.txt
+results/*.csv
+checkpoints/
+data/*.parquet
+data/events_sample.csv
+!.gitkeep

@@ -1,0 +1,9 @@
+# Зависимости для локального запуска тестов и (опционально) обучения модели
+numpy>=1.24
+scikit-learn>=1.3
+skl2onnx>=1.15
+onnxruntime>=1.16
+kafka-python>=2.0
+redis>=5.0
+prometheus-client>=0.19
+pytest>=7.4

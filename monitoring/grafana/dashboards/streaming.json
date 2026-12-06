@@ -1,0 +1,77 @@
+{
+  "annotations": {"list": []},
+  "editable": true,
+  "graphTooltip": 0,
+  "links": [],
+  "refresh": "5s",
+  "schemaVersion": 36,
+  "style": "dark",
+  "tags": ["streaming", "fraud"],
+  "time": {"from": "now-15m", "to": "now"},
+  "timezone": "",
+  "title": "Streaming Fraud Detection",
+  "uid": "streaming-lab5",
+  "version": 1,
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Панель 1: End-to-end латентность (требование: p95 < 75 мс)",
+      "gridPos": {"h": 9, "w": 12, "x": 0, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "fieldConfig": {
+        "defaults": {"unit": "ms", "min": 0},
+        "overrides": []
+      },
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
+      "targets": [
+        {"expr": "e2e_latency_p50_ms", "legendFormat": "p50", "refId": "A"},
+        {"expr": "e2e_latency_p95_ms", "legendFormat": "p95", "refId": "B"},
+        {"expr": "e2e_latency_p99_ms", "legendFormat": "p99", "refId": "C"},
+        {"expr": "75", "legendFormat": "требование p95=75", "refId": "D"}
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Панель 1: Поток (предикты, алерты, late-данные, DLQ)",
+      "gridPos": {"h": 9, "w": 12, "x": 12, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "fieldConfig": {"defaults": {"min": 0}, "overrides": []},
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
+      "targets": [
+        {"expr": "deriv(predictions_total[1m]) * 60", "legendFormat": "предикты/мин", "refId": "A"},
+        {"expr": "fraud_alerts_total", "legendFormat": "алерты (всего)", "refId": "B"},
+        {"expr": "late_events_total", "legendFormat": "late-данные (всего)", "refId": "C"},
+        {"expr": "dlq_events_total", "legendFormat": "DLQ (всего)", "refId": "D"},
+        {"expr": "duplicate_predictions_total", "legendFormat": "дубликаты tx_id", "refId": "E"}
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Панель 2: Качество данных — data drift (PSI, порог 0.2)",
+      "gridPos": {"h": 9, "w": 12, "x": 0, "y": 9},
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "fieldConfig": {"defaults": {"min": 0}, "overrides": []},
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
+      "targets": [
+        {"expr": "data_drift_psi", "legendFormat": "PSI(amount)", "refId": "A"},
+        {"expr": "0.2", "legendFormat": "порог дрейфа", "refId": "B"}
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Панель 3: Состояние Flink — чекпоинты и поток записей",
+      "gridPos": {"h": 9, "w": 12, "x": 12, "y": 9},
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "fieldConfig": {"defaults": {"unit": "ms", "min": 0}, "overrides": []},
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
+      "targets": [
+        {"expr": "flink_checkpoint_duration_ms", "legendFormat": "длительность чекпоинта, мс", "refId": "A"},
+        {"expr": "flink_jobmanager_job_numRestarts", "legendFormat": "рестарты джобы", "refId": "B"}
+      ]
+    }
+  ]
+}
